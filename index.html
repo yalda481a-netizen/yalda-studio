@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="استودیو یلدا"><meta name="theme-color" content="#0f4c5c">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>استودیو یلدا — دستیار درآمد کانال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* same tokens as tools/index.html so both look like one product */
+:root{color-scheme:light dark;--bg:light-dark(#eef6f4,#0a1f25);--card:light-dark(#ffffff,#10303a);--ink:light-dark(#0b2a33,#e3f1ee);--mut:light-dark(#4d6a70,#9fbcbc);--resin:light-dark(#0f4c5c,#5fb3c2);--gold:light-dark(#a8831a,#e0bd4a);--line:light-dark(#cfe2de,#21505c);--ok:light-dark(#1d7a4c,#5fd49a);--bad:light-dark(#b33a2b,#f08a7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,sans-serif}
+.band{padding:clamp(16px,3vw,36px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.25;margin:0 0 8px}h1{font-size:clamp(26px,4vw,38px);font-weight:800}h2{font-size:20px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--resin);background:var(--resin);color:#fff;cursor:pointer;font-weight:700}
+button.ghost{background:transparent;color:var(--resin)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mut{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.top{background:linear-gradient(135deg,#0f4c5c,#0b3440 60%,#123f3a);color:#eaf6f3}
+.top p{margin:0;color:#bfe0da;max-width:70ch}
+.edge{height:6px;background:linear-gradient(90deg,#c9a227,#f3dc8a,#a8831a,#e7c75c)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:0}
+.tabs button{background:transparent;color:var(--resin);border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--resin);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.out{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;min-height:48px;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-inline-end:6px}.dot.ok{background:var(--ok)}
+.note{border-inline-start:4px solid var(--gold);padding:8px 14px;background:var(--card);border-radius:8px}
+.big{font-size:clamp(34px,6vw,54px);font-weight:800;color:var(--resin);line-height:1.1}
+details summary{cursor:pointer;font-weight:700}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="band">
+    <h1>استودیو یلدا</h1>
+    <p>دستیار درآمد کانال یلدا آرت گالری. هوش مصنوعی آن روی همین رایانه اجرا می‌شود (Ollama و Whisper) و چیزی به سرور بیرونی نمی‌فرستد.</p>
+  </div>
+  <div class="edge"></div>
+</header>
+
+<div class="band" style="padding-bottom:0">
+  <p class="note">هدف اول: ساعت تماشای کافی برای برنامه شرکای یوتیوب. فقط تماشای ویدیوهای بلند عمومی حساب می‌شود، نه تماشای شورتس در فید شورتس. پس شورتس باید بیننده را به ویدیوی بلند ببرد.</p>
+  <details class="card" style="margin-top:12px" id="setup">
+    <summary><span class="dot" id="dot"></span><span id="status">در حال بررسی Ollama…</span> — تنظیمات</summary>
+    <div class="two">
+      <div><label for="model">مدل زبانی</label><select id="model"></select></div>
+      <div><label for="wmodel">مدل زیرنویس (Whisper)</label><select id="wmodel">
+        <option value="Xenova/whisper-small">small — دقیق‌تر، حدود ۲۵۰ مگ</option>
+        <option value="Xenova/whisper-base">base — سریع‌تر، حدود ۸۰ مگ</option></select></div>
+      <div><label for="shop">لینک فروشگاه متریال</label><input id="shop" dir="ltr" data-keep></div>
+      <div><label for="insta">لینک اینستاگرام آثار</label><input id="insta" dir="ltr" data-keep></div>
+      <div><label for="tg">لینک تلگرام</label><input id="tg" dir="ltr" data-keep></div>
+      <div><label for="course">لینک دوره یا ثبت‌نام کارگاه</label><input id="course" dir="ltr" data-keep placeholder="اختیاری"></div>
+      <div><label for="subs">تعداد مشترک</label><input id="subs" type="number" data-keep></div>
+      <div><label for="views">میانگین بازدید هر ویدیو</label><input id="views" type="number" data-keep></div>
+    </div>
+    <p class="mut">اگر Ollama خاموش است، برنامه Ollama را باز کنید و این صفحه را تازه کنید. نشانی‌ها و عددها روی همین رایانه ذخیره می‌شوند.</p>
+  </details>
+</div>
+
+<nav class="band tabs" role="tablist" aria-label="ابزارها">
+  <button role="tab" aria-selected="true" data-p="wt">برنامه ساعت تماشا</button>
+  <button role="tab" aria-selected="false" data-p="pack">بسته انتشار ویدیو</button>
+  <button role="tab" aria-selected="false" data-p="sub">زیرنویس خودکار</button>
+  <button role="tab" aria-selected="false" data-p="sell">قیمت و آگهی فروش</button>
+  <button role="tab" aria-selected="false" data-p="spon">پیشنهاد به اسپانسر</button>
+</nav>
+
+<!-- 0. watch-time plan -->
+<section class="band panel on" id="p-wt" role="tabpanel">
+  <div class="grid">
+    <form class="card" id="f-wt">
+      <h2>چقدر مانده؟</h2>
+      <div class="two">
+        <div><label for="wh">ساعت تماشای ۳۶۵ روز اخیر</label><input id="wh" type="number" min="0" value="0" data-keep></div>
+        <div><label for="wgoal">هدف (ساعت)</label><select id="wgoal" data-keep><option value="4000">۴٬۰۰۰ (درخواست تا ۳۱ ژانویه ۲۰۲۷)</option><option value="8000" selected>۸٬۰۰۰ (درخواست از ۱ فوریه ۲۰۲۷)</option></select></div>
+        <div><label for="avd">میانگین مدت تماشا (دقیقه)</label><input id="avd" type="number" min=".5" step=".1" value="4" data-keep></div>
+        <div><label for="wdate">تا تاریخ</label><input id="wdate" type="date" value="2027-12-31" data-keep></div>
+      </div>
+      <p class="mut">عددها از YouTube Studio ← Analytics ← بازه «۳۶۵ روز اخیر» برداشته شوند.</p>
+      <p style="margin:12px 0 0">بازدید روزانه لازم برای ویدیوهای بلند</p><div class="big" id="wneed">—</div>
+      <p class="mut" id="wsub"></p>
+    </form>
+    <form class="card" id="f-ideas">
+      <h2>ایده ویدیوی بلند از شورتس‌های موفق</h2>
+      <label for="hits">پربازدیدترین‌ها (هر خط یکی)</label>
+      <textarea id="hits" data-keep>هفت‌سین رزینی — ۳۸ هزار بازدید (شورتس)
+تابلو کالیگرافی رزینی — ۲۳ هزار (شورتس)
+ایده رزینی کم‌هزینه — ۱۹ هزار (شورتس)
+تابلو ماه — ۱٬۸۰۰ (ویدیوی بلند)</textarea>
+      <div class="row"><button>ده ایده بده</button><span class="mut" id="m-ideas"></span></div>
+      <div class="out" id="o-ideas"></div>
+    </form>
+    <form class="card" id="f-plan">
+      <h2>طرح ویدیوی بلند که بیننده را نگه دارد</h2>
+      <label for="ptopic">موضوع ویدیو</label><input id="ptopic" required placeholder="مثلاً: ساخت کامل سینی هفت‌سین رزینی از صفر">
+      <label for="plen">مدت هدف</label><select id="plen"><option value="8">۸ دقیقه</option><option value="12" selected>۱۲ دقیقه</option><option value="20">۲۰ دقیقه</option></select>
+      <div class="row"><button>ساختن طرح</button><span class="mut" id="m-plan"></span></div>
+      <div class="out" id="o-plan"></div>
+      <div class="row"><button class="ghost" type="button" data-copy="o-plan">کپی طرح</button></div>
+    </form>
+  </div>
+</section>
+
+<!-- 1. publish package -->
+<section class="band panel" id="p-pack" role="tabpanel">
+  <div class="grid">
+    <form class="card" id="f-pack">
+      <h2>ویدیو درباره چیست؟</h2>
+      <label for="topic">موضوع، یادداشت یا متن زیرنویس</label>
+      <textarea id="topic" required placeholder="مثلاً: ساخت سینی هفت‌سین رزینی با گل خشک و ورق طلا، مناسب نوروز"></textarea>
+      <div class="two">
+        <div><label for="kind">نوع</label><select id="kind"><option>ویدیوی بلند</option><option>شورتس</option></select></div>
+        <div><label for="offer">چه چیزی بفروشیم؟</label><select id="offer">
+          <option>دیدن نسخه کامل در ویدیوی بلند (برای شورتس)</option><option>دیدن ویدیوی بلند بعدی در همین موضوع</option><option>متریال و ابزار همین کار (فروشگاه)</option><option>سفارش همین اثر</option><option>دوره یا کارگاه</option><option>فقط جذب مشترک</option></select></div>
+      </div>
+      <div class="row"><button>ساختن بسته</button><span class="mut" id="m-pack"></span></div>
+    </form>
+    <div class="card">
+      <h2>عنوان‌ها</h2><ol id="o-titles" class="out" style="padding-inline-start:28px"></ol>
+      <h2>توضیحات (لینک‌ها خودکار اضافه می‌شوند)</h2><div class="out" id="o-desc"></div>
+      <h2>کامنت سنجاق‌شده</h2><div class="out" id="o-pin"></div>
+      <h2>برچسب‌ها</h2><div class="out" id="o-tags"></div>
+      <h2>متن روی کاور</h2><div class="out" id="o-thumb"></div>
+      <div class="row"><button class="ghost" type="button" data-copy="o-desc">کپی توضیحات</button><button class="ghost" type="button" data-copy="o-pin">کپی کامنت</button><button class="ghost" type="button" data-copy="o-tags">کپی برچسب‌ها</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. subtitles -->
+<section class="band panel" id="p-sub" role="tabpanel">
+  <div class="grid">
+    <div class="card">
+      <h2>زیرنویس فارسی از روی ویدیو</h2>
+      <p class="mut">زیرنویس، ویدیو را برای جست‌وجو و برای بینندگان بی‌صدا قابل‌فهم‌تر می‌کند. نسخه انگلیسی هم مخاطب غیرفارسی‌زبان را به کانال می‌آورد. بار اول مدل یک‌بار دانلود می‌شود.</p>
+      <label for="file">فایل ویدیو یا صدا</label>
+      <input id="file" type="file" accept="video/*,audio/*">
+      <div class="row"><button id="b-sub" type="button">ساختن زیرنویس</button><span class="mut" id="m-sub" aria-live="polite"></span></div>
+    </div>
+    <div class="card">
+      <h2>خروجی SRT</h2>
+      <textarea id="srt" dir="rtl" style="min-height:260px" placeholder="زیرنویس اینجا می‌آید و قابل ویرایش است"></textarea>
+      <div class="row">
+        <button class="ghost" type="button" id="b-dl">دانلود SRT فارسی</button>
+        <button class="ghost" type="button" id="b-en">ترجمه انگلیسی</button>
+        <button class="ghost" type="button" id="b-topack">ساختن بسته انتشار از این متن</button>
+        <button class="ghost" type="button" id="b-ch">ساختن فصل‌ها (Chapters)</button>
+        <span class="mut" id="m-en"></span>
+      </div>
+      <p class="mut">فصل‌ها را در توضیحات ویدیو بگذارید. بیننده به‌جای ترک ویدیو، سراغ بخش دلخواهش می‌رود و گوگل هم بخش‌ها را در جست‌وجو نشان می‌دهد.</p>
+      <div class="out" id="o-ch"></div>
+      <div class="row"><button class="ghost" type="button" data-copy="o-ch">کپی فصل‌ها</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. pricing + sales post -->
+<section class="band panel" id="p-sell" role="tabpanel">
+  <div class="grid">
+    <form class="card" id="f-price">
+      <h2>قیمت منصفانه یک اثر</h2>
+      <div class="two">
+        <div><label for="mat">هزینه متریال</label><input id="mat" type="number" min="0" value="40" data-keep></div>
+        <div><label for="hrs">ساعت کار</label><input id="hrs" type="number" min="0" step=".5" value="6" data-keep></div>
+        <div><label for="rate">دستمزد هر ساعت</label><input id="rate" type="number" min="0" value="8" data-keep></div>
+        <div><label for="ship">بسته‌بندی و ارسال</label><input id="ship" type="number" min="0" value="10" data-keep></div>
+        <div><label for="margin">سود (٪)</label><input id="margin" type="number" min="0" value="30" data-keep></div>
+        <div><label for="cur">واحد پول</label><select id="cur" data-keep><option>دلار</option><option>یورو</option><option>سامانی</option><option>تومان</option></select></div>
+      </div>
+      <p style="margin:16px 0 0">قیمت پیشنهادی</p><div class="big" id="price">—</div>
+      <p class="mut" id="price-sub"></p>
+    </form>
+    <form class="card" id="f-post">
+      <h2>آگهی فروش برای اینستاگرام و تلگرام</h2>
+      <label for="piece">اثر چیست؟</label>
+      <textarea id="piece" required placeholder="مثلاً: تابلوی ماه، رزین آبی تیره با ورق نقره، ۴۰ در ۴۰، آماده نصب"></textarea>
+      <div class="row"><button>نوشتن آگهی</button><span class="mut" id="m-post"></span></div>
+      <div class="out" id="o-post"></div>
+      <div class="row"><button class="ghost" type="button" data-copy="o-post">کپی آگهی</button></div>
+    </form>
+  </div>
+</section>
+
+<!-- 4. sponsor pitch -->
+<section class="band panel" id="p-spon" role="tabpanel">
+  <div class="grid">
+    <form class="card" id="f-spon">
+      <h2>نامه همکاری با برند</h2>
+      <div class="two">
+        <div><label for="brand">نام برند</label><input id="brand" required placeholder="مثلاً یک برند رزین یا رنگ"></div>
+        <div><label for="lang">زبان نامه</label><select id="lang"><option>فارسی</option><option>English</option><option>Русский</option></select></div>
+      </div>
+      <label for="bprod">محصول برند</label><input id="bprod" placeholder="رزین اپوکسی شفاف، پیگمنت…">
+      <label for="ctype">نوع همکاری</label><select id="ctype"><option>ویدیوی آموزشی اختصاصی با محصول</option><option>معرفی در یک ویدیو و لینک در توضیحات</option><option>سه شورتس با محصول</option><option>دریافت محصول برای تست و نقد صادقانه</option></select>
+      <div class="row"><button>نوشتن نامه</button><span class="mut" id="m-spon"></span></div>
+    </form>
+    <div class="card"><h2>متن نامه</h2><div class="out" id="o-spon" style="min-height:240px"></div>
+      <div class="row"><button class="ghost" type="button" data-copy="o-spon">کپی نامه</button></div></div>
+  </div>
+</section>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const fa=n=>Math.round(n).toLocaleString('fa-IR');
+const OLL='http://127.0.0.1:11434';
+const SYS=`تو دستیار کانال «یلدا آرت گالری» هستی. یلدا هنرمند رزین اپوکسی است. هدف اول کانال بالا بردن ساعت تماشای ویدیوهای بلند است. مخاطبانش فارسی‌زبانان ایران، افغانستان، تاجیکستان و مهاجران‌اند.
+امروز ${new Date().toLocaleDateString('fa-IR',{dateStyle:'long'})} است؛ اگر سال لازم شد، سال درست را بنویس.
+فارسی روان و طبیعی بنویس، گرم و صمیمی ولی بی‌اغراق. هرگز قیمت، آمار، درصد، لینک یا ادعایی را که به تو داده نشده از خودت نساز. فقط از متریال واقعی رزین‌کاری نام ببر.
+متن ساده بنویس، بدون علامت‌های مارک‌داون مثل ** و # و ---.`;
+
+/* tabs + saved fields */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const show=p=>tabs.forEach(t=>{const on=t.dataset.p===p;t.setAttribute('aria-selected',on);$('p-'+t.dataset.p).classList.toggle('on',on)});
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.p));
+const saved=JSON.parse(localStorage.getItem('ys')||'{}');
+const defaults={shop:'https://instagram.com/yaldaart.shopp',insta:'https://instagram.com/yaldaart.gallery',tg:'https://t.me/yaldaresinart',subs:3120,views:320};
+document.querySelectorAll('[data-keep],#model,#wmodel').forEach(el=>{
+  const v=saved[el.id]??defaults[el.id]; if(v!=null)el.value=v;
+  el.addEventListener('change',()=>{saved[el.id]=el.value;localStorage.setItem('ys',JSON.stringify(saved))});
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+  await navigator.clipboard.writeText($(b.dataset.copy).innerText);const t=b.textContent;b.textContent='کپی شد';setTimeout(()=>b.textContent=t,1200)});
+
+/* AI engine: Ollama on a PC; without it (iPhone, iPad) an open model runs inside the browser with WebLLM */
+let caps={},web=false,engine,curMsg;
+const WEB_MODELS={'Qwen2.5-1.5B-Instruct-q4f16_1-MLC':'Qwen 2.5 — 1.5B (حدود ۱ گیگ، برای گوشی)','Qwen2.5-3B-Instruct-q4f16_1-MLC':'Qwen 2.5 — 3B (حدود ۲ گیگ، دقیق‌تر)'};
+async function initOllama(){
+  try{
+    const {models}=await (await fetch(OLL+'/api/tags',{signal:AbortSignal.timeout(3000)})).json();
+    if(!models.length)throw 0;
+    $('model').innerHTML=models.map(m=>`<option>${m.name}</option>`).join('');
+    models.forEach(m=>caps[m.name]=m.capabilities||[]);
+    const pick=models.find(m=>m.name===saved.model)||models.find(m=>!m.name.endsWith(':cloud'))||models[0];
+    $('model').value=pick.name;
+    $('dot').classList.add('ok');$('status').textContent='هوش مصنوعی آماده است: '+pick.name;
+  }catch(e){
+    web=true;
+    $('model').innerHTML=Object.entries(WEB_MODELS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+    if(WEB_MODELS[saved.model])$('model').value=saved.model;
+    if(navigator.gpu){$('dot').classList.add('ok');$('status').textContent='هوش مصنوعی داخل همین دستگاه اجرا می‌شود (بار اول مدل دانلود می‌شود)'}
+    else{$('status').textContent='این مرورگر WebGPU ندارد. آیفون را به iOS 26 به‌روز کنید، یا روی رایانه Ollama را باز کنید';$('setup').open=true}
+  }
+}
+initOllama();
+
+async function webAsk(messages,schema,out){
+  const model=$('model').value;
+  const progress=r=>{if(curMsg)curMsg.textContent='آماده‌سازی مدل: '+fa(r.progress*100)+'٪ (فقط بار اول)'};
+  if(!engine){const {CreateMLCEngine}=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');engine=await CreateMLCEngine(model,{initProgressCallback:progress});engine.id=model}
+  else if(engine.id!==model){engine.setInitProgressCallback(progress);await engine.reload(model);engine.id=model}
+  if(curMsg)curMsg.textContent='در حال نوشتن…';
+  const req={messages,stream:!schema,temperature:.7};
+  if(schema){req.response_format={type:'json_object',schema:JSON.stringify(schema)};
+    return JSON.parse((await engine.chat.completions.create(req)).choices[0].message.content)}
+  let all='';for await(const c of await engine.chat.completions.create(req)){all+=c.choices[0]?.delta?.content||'';if(out)out.textContent=all}
+  return all;
+}
+
+// one call to the model; schema → parsed JSON, else streams text into `out`
+async function ask(prompt,{schema,out}={}){
+  const model=$('model').value;
+  const messages=[{role:'system',content:SYS},{role:'user',content:prompt}];
+  if(web)return webAsk(messages,schema,out);
+  const body={model,stream:!schema,messages,options:{temperature:.7}};
+  if(schema)body.format=schema;
+  if((caps[model]||[]).includes('thinking'))body.think=false;
+  const r=await fetch(OLL+'/api/chat',{method:'POST',body:JSON.stringify(body)});
+  if(!r.ok)throw new Error((await r.text())||r.status);
+  if(schema)return JSON.parse((await r.json()).message.content);
+  const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',all='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=value;
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines)if(l.trim()){const j=JSON.parse(l);if(j.error)throw new Error(j.error);all+=j.message?.content||'';if(out)out.textContent=all}}
+  return all;
+}
+// runs fn with the button disabled and errors shown in msg
+async function busy(form,msg,fn){
+  const b=form.querySelector('button:not(.ghost)')||form;b.disabled=true;msg.textContent='در حال نوشتن…';curMsg=msg;const t=Date.now();
+  try{await fn();msg.textContent=`آماده شد (${fa((Date.now()-t)/1000)} ثانیه)`}
+  catch(e){msg.textContent='خطا: '+e.message}finally{b.disabled=false}
+}
+
+/* 0. watch-time plan */
+function wt(){
+  const n=id=>Math.max(0,parseFloat($(id).value)||0);
+  const today=new Date();today.setHours(0,0,0,0);
+  const [y,m,d]=$('wdate').value.split('-').map(Number);
+  const days=Math.max(1,Math.round((new Date(y,m-1,d)-today)/864e5));
+  // rolling 365-day window: today's hours fade out as the deadline nears (assumed evenly spread)
+  const kept=n('wh')*Math.max(0,1-days/365);
+  const need=Math.max(0,n('wgoal')-kept), perDay=need/Math.min(days,365);
+  const views=perDay*60/Math.max(.5,n('avd'));
+  $('wneed').textContent=need?fa(views):'رسیده ✓';
+  $('wsub').textContent=need?`${fa(perDay)} ساعت تماشا در روز، ${fa(days)} روز مانده. هر یک دقیقه که میانگین مدت تماشا بالا برود، ${fa(views-perDay*60/(Math.max(.5,n('avd'))+1))} بازدید روزانه کمتر لازم است.`:'';
+}
+$('f-wt').oninput=wt;wt();
+$('f-ideas').onsubmit=e=>{e.preventDefault();busy($('f-ideas'),$('m-ideas'),()=>ask(
+`این‌ها پربازدیدترین ویدیوهای کانال‌اند:
+${$('hits').value}
+
+ده ایده ویدیوی بلند (۱۰ تا ۲۰ دقیقه) بده که همین موضوع‌های موفق را گسترش دهند تا بیننده‌ی شورتس‌ها به ویدیوی بلند بیاید و ساعت تماشا بالا برود. برای نوروز پیش رو هم چند ایده بگذار.
+برای هر ایده در یک خط: عنوان پیشنهادی — چرا بیننده تا آخر می‌ماند — از کدام شورتس به آن لینک بدهیم.`,{out:$('o-ideas')}))};
+$('f-plan').onsubmit=e=>{e.preventDefault();busy($('f-plan'),$('m-plan'),()=>ask(
+`طرح یک ویدیوی بلند ${fa($('plen').value)} دقیقه‌ای یوتیوب درباره «${$('ptopic').value}» بنویس که مدت تماشا را بالا ببرد.
+ساختار:
+۱. قلاب ۱۵ ثانیه اول: نتیجه‌ی نهایی را نشان بده و قول بده (متن دقیق جمله‌ها را بنویس)؛ مقدمه و خوش‌آمد طولانی ممنوع.
+۲. فصل‌ها با زمان تقریبی (۰۰:۰۰ …)؛ در هر فصل یک «حلقه باز» که بیننده را تا فصل بعد نگه دارد، مثلاً «اشتباهی که همه می‌کنند را آخر همین بخش می‌گویم».
+۳. یک لحظه‌ی غافلگیری در میانه‌ی ویدیو.
+۴. پایان: بدون خداحافظی طولانی، مستقیم معرفی ویدیوی بعدی برای صفحه پایانی.
+۵. سه ایده شورتس که از همین فیلم بریده شود و به این ویدیو لینک بدهد.`,{out:$('o-plan')}))};
+
+/* 1. publish package */
+const linkBlock=()=>{
+  const L=[['🛒 متریال و ابزار',$('shop').value],['🎨 آثار و سفارش',$('insta').value],['💬 تلگرام',$('tg').value],['🎓 دوره و کارگاه',$('course').value]];
+  return L.filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()).join('\n');
+};
+$('f-pack').onsubmit=e=>{e.preventDefault();busy($('f-pack'),$('m-pack'),async()=>{
+  const schema={type:'object',required:['titles','description','pinned','tags','thumb'],properties:{
+    titles:{type:'array',items:{type:'string'}},description:{type:'string'},pinned:{type:'string'},
+    tags:{type:'array',items:{type:'string'}},thumb:{type:'array',items:{type:'string'}}}};
+  const p=await ask(`برای این ${$('kind').value} یوتیوب بسته انتشار بنویس.
+موضوع و متن: ${$('topic').value}
+هدف فروش: ${$('offer').value}
+
+- titles: پنج عنوان فارسی، هر کدام زیر ۷۰ نویسه، کنجکاوی‌برانگیز و صادق، کلیدواژه اصلی در ابتدای عنوان.
+- description: سه تا پنج جمله؛ جمله اول کلیدواژه اصلی را دارد؛ در پایان یک دعوت روشن به «${$('offer').value}». لینک ننویس.
+- pinned: کامنت سنجاق‌شده کوتاه که یک سؤال از بیننده می‌پرسد و به هدف فروش اشاره می‌کند.
+- tags: ۱۲ برچسب فارسی و ۵ برچسب انگلیسی.
+- thumb: سه پیشنهاد متن روی کاور، هر کدام حداکثر چهار کلمه.`,{schema});
+  $('o-titles').innerHTML='';(p.titles||[]).forEach(t=>{const li=document.createElement('li');li.textContent=`${t} (${fa(t.length)} نویسه)`;$('o-titles').append(li)});
+  $('o-desc').textContent=(p.description||'').trim()+'\n\n'+linkBlock()+'\n\n#رزین #رزین_اپوکسی #یلدا_آرت';
+  $('o-pin').textContent=p.pinned||'';
+  $('o-tags').textContent=(p.tags||[]).join(', ');
+  $('o-thumb').textContent=(p.thumb||[]).join('\n');
+})};
+
+/* 2. subtitles: Whisper runs in a worker so the page stays responsive */
+const worker=new Worker(URL.createObjectURL(new Blob([`
+import {pipeline} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+let asr,cur;
+onmessage=async({data:{audio,model}})=>{
+  try{
+    const gpu=!!(self.navigator.gpu&&await navigator.gpu.requestAdapter());
+    if(!asr||cur!==model){cur=model;
+      asr=await pipeline('automatic-speech-recognition',model,{device:gpu?'webgpu':'wasm',
+        dtype:gpu?{encoder_model:'fp32',decoder_model_merged:'q4'}:'q8',
+        progress_callback:p=>p.status==='progress'&&postMessage({dl:p.progress})});}
+    postMessage({run:1});
+    const r=await asr(audio,{language:'persian',task:'transcribe',chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+    postMessage({chunks:r.chunks});
+  }catch(e){postMessage({err:String(e.message||e)})}
+};`],{type:'text/javascript'})),{type:'module'});
+
+const ts=s=>{const ms=Math.round(s*1000),z=(n,l=2)=>String(n).padStart(l,'0');
+  return `${z(Math.floor(ms/3600000))}:${z(Math.floor(ms/60000)%60)}:${z(Math.floor(ms/1000)%60)},${z(ms%1000,3)}`};
+const toSrt=cs=>cs.map((c,i)=>`${i+1}\n${ts(c.s)} --> ${ts(c.e)}\n${c.t}`).join('\n\n');
+const fromSrt=s=>s.trim().split(/\n\s*\n/).map(b=>{const l=b.split('\n');return {head:l.slice(0,2).join('\n'),t:l.slice(2).join(' ')}}).filter(b=>b.head.includes('-->'));
+const download=(text,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/plain'}));a.download=name;a.click()};
+let started;
+worker.onmessage=({data})=>{
+  if(data.dl!=null)$('m-sub').textContent=`دانلود مدل: ${fa(data.dl)}٪ (فقط بار اول)`;
+  else if(data.run)$('m-sub').textContent='در حال شنیدن و نوشتن… برای هر ده دقیقه ویدیو چند دقیقه صبر کنید';
+  else{$('b-sub').disabled=false;
+    if(data.err)return $('m-sub').textContent='خطا: '+data.err;
+    const cs=data.chunks.filter(c=>c.text.trim()).map((c,i,a)=>({s:c.timestamp[0],e:c.timestamp[1]??(a[i+1]?.timestamp[0]??c.timestamp[0]+5),t:c.text.trim()}));
+    $('srt').value=toSrt(cs);
+    $('m-sub').textContent=`${fa(cs.length)} خط در ${fa((Date.now()-started)/60000)} دقیقه. متن را یک بار بخوانید و اصلاح کنید.`;}
+};
+$('b-sub').onclick=async()=>{
+  const f=$('file').files[0];if(!f)return $('m-sub').textContent='اول فایل را انتخاب کنید';
+  $('b-sub').disabled=true;$('m-sub').textContent='خواندن صدای فایل…';started=Date.now();
+  try{
+    // shortcut: decodes the whole file in memory; fine for videos under ~1 hour, split longer ones first
+    const ctx=new AudioContext({sampleRate:16000});
+    const buf=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();
+    worker.postMessage({audio:buf.getChannelData(0),model:$('wmodel').value});
+  }catch(e){$('b-sub').disabled=false;$('m-sub').textContent='این فایل خوانده نشد. فایل MP4 یا MP3 امتحان کنید.'}
+};
+$('b-dl').onclick=()=>download($('srt').value,'subtitle-fa.srt');
+$('b-topack').onclick=()=>{$('topic').value=fromSrt($('srt').value).map(b=>b.t).join(' ').slice(0,6000);show('pack')};
+$('b-en').onclick=()=>busy($('b-en'),$('m-en'),async()=>{
+  const blocks=fromSrt($('srt').value);if(!blocks.length)throw new Error('زیرنویسی نیست');
+  const out=[];
+  for(let i=0;i<blocks.length;i+=15){
+    const part=blocks.slice(i,i+15);
+    $('m-en').textContent=`ترجمه ${fa(i)} از ${fa(blocks.length)}…`;
+    const r=await ask(`Translate each Persian subtitle line to natural, simple English. Keep the same number of lines and order. Resin art terms: رزین=resin, ورق طلا=gold leaf, پیگمنت=pigment.\n`+JSON.stringify(part.map(b=>b.t)),
+      {schema:{type:'object',required:['lines'],properties:{lines:{type:'array',items:{type:'string'}}}}});
+    part.forEach((b,k)=>out.push(b.head+'\n'+(r.lines?.length===part.length?r.lines[k]:b.t)));
+  }
+  download(out.join('\n\n'),'subtitle-en.srt');
+});
+
+$('b-ch').onclick=()=>busy($('b-ch'),$('m-en'),async()=>{
+  const blocks=fromSrt($('srt').value);if(blocks.length<6)throw new Error('زیرنویس برای فصل‌بندی کوتاه است');
+  const mmss=h=>h.split('\n')[1].slice(3,8); // "00:MM:SS,ms --> …" → MM:SS; shortcut: videos over 1 hour need H:MM:SS
+  const lines=blocks.map(b=>mmss(b.head)+' '+b.t).join('\n').slice(0,8000);
+  const r=await ask(`این زیرنویس زمان‌دار یک ویدیوی آموزش رزین است. آن را به ۴ تا ۸ فصل تقسیم کن. start هر فصل باید یکی از زمان‌های همین متن باشد و عنوان فصل کوتاه و فارسی (حداکثر شش کلمه).\n${lines}`,
+    {schema:{type:'object',required:['chapters'],properties:{chapters:{type:'array',items:{type:'object',required:['start','title'],properties:{start:{type:'string'},title:{type:'string'}}}}}}});
+  const sec=s=>{const [a,b]=s.split(':').map(Number);return a*60+(b||0)};
+  // YouTube rules: first chapter at 00:00, at least 3, each ≥10 s
+  const ch=(r.chapters||[]).filter(c=>/^\d\d:\d\d$/.test(c.start)).sort((a,b)=>sec(a.start)-sec(b.start))
+    .filter((c,i,a)=>i===0||sec(c.start)-sec(a[i-1].start)>=10);
+  if(ch.length<3)throw new Error('مدل فصل‌بندی درستی نداد؛ دوباره امتحان کنید');
+  ch[0].start='00:00';
+  $('o-ch').textContent=ch.map(c=>c.start+' '+c.title).join('\n');
+});
+
+/* 3. pricing */
+function price(){
+  const n=id=>Math.max(0,parseFloat($(id).value)||0);
+  const cost=n('mat')+n('hrs')*n('rate')+n('ship');const p=cost*(1+n('margin')/100);
+  $('price').textContent=p?`${fa(p)} ${$('cur').value}`:'—';
+  $('price-sub').textContent=p?`هزینه تمام‌شده ${fa(cost)}، سود ${fa(p-cost)}. برای سفارش‌های خارج از کشور هزینه گمرک را جدا بپرسید.`:'';
+  return p;
+}
+$('f-price').oninput=price;price();
+$('f-post').onsubmit=e=>{e.preventDefault();busy($('f-post'),$('m-post'),()=>ask(
+`یک آگهی فروش برای اینستاگرام و تلگرام بنویس.
+اثر: ${$('piece').value}
+قیمت: ${fa(price())} ${$('cur').value}
+ساختار: یک جمله آغازین که حس اثر را می‌گوید، سه ویژگی کوتاه با ایموجی، قیمت، «ارسال به کشور شما» و دعوت به پیام در دایرکت یا تلگرام ${$('tg').value}. در پایان هشت هشتگ فارسی.`,{out:$('o-post')}))};
+
+/* 4. sponsor pitch */
+$('f-spon').onsubmit=e=>{e.preventDefault();busy($('f-spon'),$('m-spon'),()=>ask(
+`یک نامه کوتاه و حرفه‌ای همکاری به زبان ${$('lang').value} بنویس، از طرف یلدا به برند «${$('brand').value}»${$('bprod').value?` که ${$('bprod').value} می‌فروشد`:''}.
+پیشنهاد: ${$('ctype').value}
+آمار واقعی کانال (فقط همین‌ها را بگو): ${fa($('subs').value)} مشترک در یوتیوب، میانگین ${fa($('views').value)} بازدید برای هر ویدیو، مخاطب فارسی‌زبان در ایران، افغانستان، تاجیکستان و مهاجران؛ بیش از ۱۷۰ ویدیوی آموزش رزین.
+لینک کانال: https://www.youtube.com/@yaldaart.gallery
+ساختار: سلام، معرفی دوخطی، چرا مخاطب یلدا به کار برند می‌آید، پیشنهاد مشخص، دعوت به گفت‌وگو. قیمت پیشنهاد نکن. حداکثر ۱۸۰ کلمه.`,{out:$('o-spon')}))};
+</script>
+</body>
+</html>
